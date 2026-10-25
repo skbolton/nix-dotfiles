@@ -26,6 +26,14 @@ in
         xkb_rules_variant = "colemak";
         xkb_rules_options = "lv3:ralt_alt";
 
+        monitor_rule = map (
+          m:
+          if m.enabled then
+            "name:^${m.name}$,width:${toString m.width},height:${toString m.height},refresh:${toString m.refreshRate},x:${toString m.x},y:${toString m.y},scale:${m.scale}"
+          else
+            "name:^${m.name}$,disable:1"
+        ) config.monitors;
+
         window_rule = [
           "tags:1,title:kitty"
           "tags:2,title:.*Firefox.*"
