@@ -166,6 +166,7 @@ in
     wayland.windowManager.mango.settings.root_color = "0x011627FF";
     wayland.windowManager.mango.settings.border_px = 2;
     wayland.windowManager.mango.settings.border_color = "0x11627FF";
+    wayland.windowManager.mango.settings.urgent_color = "0x11627FF";
     wayland.windowManager.mango.settings.focus_color = "0x122d42FF";
 
     programs.fzf.colors = {
