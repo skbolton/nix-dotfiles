@@ -42,6 +42,7 @@ in
 
           # scratchpads
           "is_named_scratchpad:1,width:0.33,height:0.95,offset_x:-100,title:kitty-scratch"
+          "is_named_scratchpad:1,app_id:bitwarden"
           "is_named_scratchpad:1,width:0.25,height:0.95,offset_x:100,title:Plexamp"
         ];
 
@@ -103,6 +104,7 @@ in
           # Scratchpads
           "SUPER+SHIFT,t,toggle_named_scratchpad,none,kitty-scratch,kitty -T kitty-scratch"
           "SUPER+SHIFT,m,toggle_named_scratchpad,plexamp,Plexamp,plexamp"
+          "SUPER+SHIFT,p,toggle_named_scratchpad,bitwarden,Bitwarden,bitwarden"
 
           # Util
           "SUPER+SHIFT,q,quit"

@@ -33,6 +33,7 @@ in
       wdisplays
       mission-center
       thunderbird
+      bitwarden-desktop
     ];
 
     programs.wofi.enable = true;
