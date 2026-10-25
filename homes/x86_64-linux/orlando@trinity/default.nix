@@ -100,7 +100,6 @@
               enabled = true;
               mediaSize = 3;
             }
-            "music"
             "clock"
             "weather"
             "colorPicker"
