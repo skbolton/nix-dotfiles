@@ -2,6 +2,7 @@
   pkgs,
   config,
   lib,
+  inputs,
   ...
 }:
 
@@ -263,11 +264,12 @@
     options = "lv3:ralt_alt";
   };
 
-  # TODO: Find a way to automate this in themes
-  # switching constructs theme should update this
   xdg.configFile."kitty/ssh.conf".text = ''
-    hostname construct
-    color_scheme ${../../../modules/home/dev-null-theme/kitty-dev-null.conf}
+    hostname contra
+    color_scheme ${lib.delta.getKittyPalette inputs.self "construct"}
+
+    hostname cypher
+    color_scheme ${lib.delta.getKittyPalette inputs.self "cypher"}
   '';
 
   programs.home-manager.enable = true;
