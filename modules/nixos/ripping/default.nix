@@ -17,7 +17,6 @@ in
     environment.systemPackages = with pkgs; [
       handbrake
       makemkv
-      subtitleedit
       mkvtoolnix
       mpv
     ];

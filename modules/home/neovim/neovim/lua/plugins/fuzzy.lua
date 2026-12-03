@@ -118,15 +118,6 @@ return {
     lazy = true
   },
   {
-    'telescope-heading-nvim',
-    after = function()
-      require 'telescope'.load_extension('heading')
-    end,
-    keys = {
-      { "<leader>fo", "<CMD>Telescope heading<CR>", desc = "Fuzzy headings" }
-    }
-  },
-  {
     "telescope-symbols.nvim",
     keys = {
       { "<leader>fi", "<CMD>Telescope symbols<CR>", desc = "Symbols" },

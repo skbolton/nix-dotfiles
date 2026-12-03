@@ -19,8 +19,8 @@ in
       with pkgs;
       [
         postgresql
-        elixir_1_17
-        erlang_27
+        beamPackages.elixir
+        beamPackages.erlang
         inputs.expert-lsp.packages.${stdenv.hostPlatform.system}.expert
       ]
       ++ lib.optional stdenv.isLinux inotify-tools

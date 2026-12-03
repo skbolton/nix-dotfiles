@@ -21,7 +21,7 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -31,7 +31,7 @@
     };
 
     darwin = {
-      url = "github:LnL7/nix-darwin/nix-darwin-26.05";
+      url = "github:LnL7/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -62,14 +62,14 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     arion.url = "github:hercules-ci/arion";
 
     stylix = {
-      url = "github:nix-community/stylix/release-26.05";
+      url = "github:nix-community/stylix/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -114,8 +114,6 @@
     };
 
     gossip-nvim.url = "github:skbolton/gossip.nvim";
-
-    awesome-neovim-plugins.url = "github:m15a/flake-awesome-neovim-plugins";
 
     neorg-overlay.url = "github:nvim-neorg/nixpkgs-neorg-overlay";
 
@@ -175,7 +173,6 @@
       overlays = with inputs; [
         msnap.overlays.default
         neorg-overlay.overlays.default
-        awesome-neovim-plugins.overlays.default
       ];
 
       homes.modules = with inputs; [

@@ -133,7 +133,7 @@
     };
   };
 
-  services.dbus.packages = [ pkgs.gcr ];
+  services.dbus.packages = [ pkgs.gcr_3 ];
 
   programs.dconf.enable = true;
 

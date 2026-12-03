@@ -159,10 +159,6 @@ in
 
         # editing support
         {
-          plugin = pkgs.awesomeNeovimPlugins.mdeval-nvim;
-          optional = true;
-        }
-        {
           plugin = dial-nvim;
           optional = true;
         }
@@ -295,7 +291,7 @@ in
 
         nvimTreesitterWithAllGrammarsAndMarkdownExtensions
         {
-          plugin = pkgs.awesomeNeovimPlugins.treewalker-nvim;
+          plugin = treewalker-nvim;
           optional = true;
         }
         {
@@ -324,10 +320,6 @@ in
         }
         {
           plugin = telescope-fzf-native-nvim;
-          optional = true;
-        }
-        {
-          plugin = pkgs.awesomeNeovimPlugins.telescope-heading-nvim;
           optional = true;
         }
       ];

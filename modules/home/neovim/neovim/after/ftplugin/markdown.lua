@@ -1,12 +1,5 @@
 local blocal = vim.opt_local
 vim.cmd("packadd markdown-preview.nvim")
-vim.cmd("packadd mdeval-nvim")
-
-require 'mdeval'.setup {
-  results_label = "**RESULTS**",
-  require_confirmation = false,
-  eval_options = {}
-}
 
 local run_sql_block = function()
   if vim.api.nvim_get_mode()["mode"] == "n" then
@@ -57,7 +50,6 @@ end
 
 vim.keymap.set('n', '<localleader>r', '<CMD>MarkdownPreview<CR>', { buffer = true, desc = "preview" })
 vim.keymap.set('n', '<localleader>t', '<CMD>! md-tangle -f %<CR>', { buffer = true, desc = "tangle file" })
-vim.keymap.set('n', '<C-c><C-x>', '<CMD>MdEval<CR>', { buffer = true, desc = "eval block" })
 vim.keymap.set('n', '<C-c><C-r>', run_sql_block, { buffer = true, desc = "run as sql" })
 vim.keymap.set('n', '<localleader>ci', clock_in, { buffer = true, desc = "clock in" })
 vim.keymap.set('n', '<localleader>co', clock_out, { buffer = true, desc = "clock out" })

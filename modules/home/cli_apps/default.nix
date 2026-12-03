@@ -71,17 +71,17 @@ in
       enable = cfg.enable;
       enableZshIntegration = true;
       defaultCommand = "${pkgs.fd}/bin/fd --type f";
-      fileWidgetCommand = "${pkgs.fd}/bin/fd --type f --hidden";
-      fileWidgetOptions = [
+      fileWidget.command = "${pkgs.fd}/bin/fd --type f --hidden";
+      fileWidget.options = [
         "--preview '${pkgs.bat}/bin/bat --color=always {}'"
         "--pointer ' '"
       ];
-      changeDirWidgetCommand = "${pkgs.fd}/bin/fd --type d";
-      changeDirWidgetOptions = [
+      changeDirWidget.command = "${pkgs.fd}/bin/fd --type d";
+      changeDirWidget.options = [
         "--preview '${pkgs.eza}/bin/eza --tree --icons --color=always --level 3 --git-ignore {}'"
         "--pointer ' '"
       ];
-      historyWidgetOptions = [ "--pointer ' '" ];
+      historyWidget.options = [ "--pointer ' '" ];
       defaultOptions = [
         "--reverse"
         "--ansi"
