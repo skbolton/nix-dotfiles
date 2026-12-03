@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+
+# Description: Modify the selected TaskFS task files with Taskwarrior
+# Dependencies: task, getfattr
+# Shell: bash
+#
+# Install:
+#   install -m 755 task-modify "${XDG_CONFIG_HOME:-$HOME/.config}/nnn/plugins/"
+#   export NNN_PLUG='m:task-modify'
+
+set -u
+
+selection=${NNN_SEL:-${XDG_CONFIG_HOME:-$HOME/.config}/nnn/.selection}
+
+paths=()
+if [ -s "$selection" ]; then
+    # nnn does not write a trailing NUL, so include the final partial record.
+    path=
+    while IFS= read -r -d '' path || [ -n "$path" ]; do
+        paths+=("$path")
+    done < "$selection"
+elif [ -n "${1:-}" ]; then
+    paths+=("$1")
+fi
+
+if [ "${#paths[@]}" -eq 0 ]; then
+    printf 'task-modify: no task selected\n' >&2
+    exit 1
+fi
+
+uuids=()
+declare -A seen=()
+for path in "${paths[@]}"; do
+    uuid=$(getfattr --only-values -n user.taskwarrior.uuid -- "$path" 2>/dev/null) || uuid=
+    if [[ ! $uuid =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
+        printf 'task-modify: not a TaskFS task file: %s\n' "$path" >&2
+        exit 1
+    fi
+    if [ -z "${seen[$uuid]:-}" ]; then
+        seen[$uuid]=1
+        uuids+=("$uuid")
+    fi
+done
+
+command -v task >/dev/null 2>&1 || {
+    printf 'task-modify: task not found\n' >&2
+    exit 1
+}
+
+printf 'task-modify: modifying %d task(s)\n' "${#uuids[@]}"
+read -e -p 'mod> ' mods || exit 1
+
+if [[ -z ${mods//[[:space:]]/} ]]; then
+    exit 0
+fi
+
+# Let the modification use shell quoting, but do not let a wildcard in a task
+# value expand against the mounted task directory.
+set -f
+if ! eval "set -- $mods"; then
+    set +f
+    printf 'task-modify: invalid modification\n' >&2
+    exit 1
+fi
+set +f
+modargs=("$@")
+
+failed=()
+for uuid in "${uuids[@]}"; do
+    task "$uuid" mod "${modargs[@]}" || failed+=("$uuid")
+done
+
+if [ "${#failed[@]}" -eq 0 ]; then
+    printf 'task-modify: modified %d task(s)\n' "${#uuids[@]}"
+    if [ -p "${NNN_PIPE:-}" ]; then
+        printf -- '-' > "$NNN_PIPE"
+    fi
+    status=0
+else
+    printf 'task-modify: %d task(s) failed:\n' "${#failed[@]}" >&2
+    printf '  %s\n' "${failed[@]}" >&2
+    status=1
+fi
+
+if [ -t 0 ]; then
+    read -r -p 'Press Enter to continue' _
+fi
+
+exit "$status"

@@ -129,7 +129,7 @@ in
               output = 5.50;
             };
           };
-          "Qwen3.6-35B-A3B:think" = {
+          "Qwen3.8-Flash-Next:think" = {
             reasoning = true;
             tool_call = true;
             cost = {

@@ -6,17 +6,18 @@
       "nix-command"
       "flakes"
     ];
-    # substituters = [
-    #   "https://cache.nixos.org"
-    # ];
-    #
-    # extraSubstituters = [
-    #   "https://nix-community.cachix.org"
-    # ];
-    #
-    # extra-trusted-public-keys = [
-    #   "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    # ];
+    substituters = [
+      "https://cache.nixos.org"
+    ];
+    extraSubstituters = [
+      "https://nix-community.cachix.org"
+      "https://gufo.cachix.org"
+    ];
+
+    extra-trusted-public-keys = [
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "gufo.cachix.org-1:rfZe3n4lHINgyoACKzs5EthIZmBNvEyCCtufUpth0PE="
+    ];
   };
 
   inputs = {
@@ -124,6 +125,8 @@
     };
 
     llama-cpp.url = "github:ggml-org/llama.cpp";
+
+    gufo.url = "github:gufo-org/gufo";
 
     opencode.url = "github:anomalyco/opencode";
 

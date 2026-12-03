@@ -7,6 +7,7 @@
   config,
   lib,
   pkgs,
+  system,
   ...
 }:
 
@@ -84,6 +85,7 @@
     wget
     python3Packages.huggingface-hub
     inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.vulkan
+    inputs.gufo.packages.${system}.release
   ];
 
   services.openssh.enable = true;
@@ -258,10 +260,10 @@
           AUTO_OCR_TAG = "gpt-ocr-auto";
 
           LLM_PROVIDER = "openai";
-          LLM_MODEL = "Qwen3.8-27B:think";
+          LLM_MODEL = "Qwen3.8-Flash-Next:think";
           OCR_PROVIDER = "llm";
           VISION_LLM_PROVIDER = "openai";
-          VISION_LLM_MODEL = "Qwen3.8-27B";
+          VISION_LLM_MODEL = "Qwen3.8-Flash-Next";
           OPENAI_BASE_URL = "http://cypher.home.arpa:11434/v1";
           OPENAI_API_KEY = "notneeded";
           PDF_UPLOAD = "false";
@@ -371,6 +373,7 @@
       let
         llama-cpp = inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.vulkan;
         llama-server = lib.getExe' llama-cpp "llama-server";
+        gufo = lib.getExe' inputs.gufo.packages.${system}.default "gufo";
       in
       {
         logLevel = "debug";
@@ -423,19 +426,49 @@
           };
           filters.setParamsByID = {
             "\${MODEL_ID}:think" = {
-              temperature = 1.0;
+              temp = 1.0;
               top_p = 0.95;
               presence_penalty = 0.0;
               chat_template_kwargs.enable_thinking = true;
             };
             "\${MODEL_ID}" = {
-              temperature = 0.7;
+              temp = 0.7;
               top_p = 0.80;
               presence_penalty = 1.5;
               chat_template_kwargs.enable_thinking = false;
             };
           };
           ttl = 14400; # 4 hours
+        };
+
+        models."Qwen3.8-Flash-Next" = {
+          cmd = ''
+            ${gufo} serve --port ''${PORT}
+              --served-model-name Qwen3.8-Flash-Next
+              --served-model-name Qwen3.8-Flash-Next:think
+              --model /models/Qwen3.8-Flash-Next/UD-Q4_K_XL.gguf
+              --speculative mtp
+              --mtp-model /models/Qwen3.8-Flash-Next/MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf
+          '';
+          filters.setParams = {
+            top_k = 20;
+            min_p = 0.0;
+            repeat_penalty = 1.0;
+          };
+          filters.setParamsByID = {
+            "\${MODEL_ID}:think" = {
+              temp = 1.0;
+              top_p = 0.95;
+              presence_penalty = 0.0;
+              chat_template_kwargs.enable_thinking = true;
+            };
+            "\${MODEL_ID}" = {
+              temp = 0.7;
+              top_p = 0.80;
+              presence_penalty = 1.0;
+              chat_template_kwargs.enable_thinking = false;
+            };
+          };
         };
 
         peers.zionlab = {
