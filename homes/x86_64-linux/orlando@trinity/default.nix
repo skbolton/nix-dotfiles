@@ -179,6 +179,7 @@
   };
 
   programs.zsh.shellAliases.rebuild = "sudo nixos-rebuild switch --flake '${config.home.homeDirectory}/c/nix-dotfiles#trinity'";
+  programs.zsh.shellAliases.windows = "sudo efibootmgr --bootnext 0003 && reboot";
 
   programs.man.generateCaches = true;
 

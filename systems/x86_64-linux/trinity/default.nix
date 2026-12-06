@@ -136,6 +136,7 @@
       google-cloud-sdk.components.gke-gcloud-auth-plugin
       google-cloud-sdk.components.pubsub-emulator
     ])
+    efibootmgr
   ];
 
   delta.tailscale.enable = true;
