@@ -13,6 +13,7 @@ set-option -g popup-border-lines single
 
 # Status line
 set -g status-style default
+set -g window-status-current-style default
 set -g status-right-length 80
 set -g status-left-length 100
 set -g window-status-separator "  "
