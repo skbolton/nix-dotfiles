@@ -23,8 +23,8 @@ in
         beamPackages.erlang
         inputs.expert-lsp.packages.${stdenv.hostPlatform.system}.expert
       ]
-      ++ lib.optional stdenv.isLinux inotify-tools
-      ++ lib.optional stdenv.isDarwin terminal-notifier;
+      ++ lib.optional stdenv.hostPlatform.isLinux inotify-tools
+      ++ lib.optional stdenv.hostPlatform.isDarwin terminal-notifier;
 
     home.sessionVariables = {
       ERL_AFLAGS = "-kernel shell_history enabled";

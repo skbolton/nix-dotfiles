@@ -29,7 +29,7 @@ in
         # UI and Window Behavior
         window_padding_width = "0 8";
         remember_window_size = "no";
-        hide_window_decorations = if pkgs.stdenv.isLinux then "yes" else "titlebar-only";
+        hide_window_decorations = if pkgs.stdenv.hostPlatform.isLinux then "yes" else "titlebar-only";
         dynamic_background_opacity = "yes";
         cursor_shape = "beam";
         cursor_trail = 1;
@@ -46,7 +46,7 @@ in
 
         # Terminal Settings
         allow_remote_control = "yes";
-        listen_on = if pkgs.stdenv.isLinux then "unix:@mykitty" else "tcp:localhost:12345";
+        listen_on = if pkgs.stdenv.hostPlatform.isLinux then "unix:@mykitty" else "tcp:localhost:12345";
         confirm_os_window_close = 0;
         copy_on_select = "clipboard";
         clipboard_control = "write-clipboard write-primary no-append";
