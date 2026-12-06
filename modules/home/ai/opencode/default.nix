@@ -1,5 +1,4 @@
 {
-  inputs,
   lib,
   config,
   pkgs,
@@ -73,14 +72,13 @@ in
   config = lib.mkIf cfg.enable {
     programs.opencode = {
       enable = true;
-      package = inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      package = pkgs.unstable.opencode;
       settings.autoupdate = false;
       settings.formatter = true;
       settings.default_agent = "dewey";
       context = ./GLOBAL_AGENTS.md;
       settings.mcp = cfg.mcp;
-      settings.plugin = [ "opentmux" ];
-      settings.agent = cfg.agent // {
+      settings.agents = cfg.agent // {
         build = {
           disable = true;
         };
@@ -103,10 +101,10 @@ in
         path = "~/c/nix-dotfiles/modules/home/ai/opencode/agents";
         description = "Where ai agents are defined in case improvements or modifications need to be made";
       };
-      settings.provider.zionlab = {
+      settings.providers.zionlab = {
         name = "Zionlab";
-        npm = "@ai-sdk/openai-compatible";
-        options = {
+        package = "@opencode/ai/providers/openai-compatible";
+        settings = {
           baseURL = cfg.zionlab_base_url + "/v1";
           headers = {
             CF-Access-Client-Secret = "{env:ZAIA_CLIENT_SECRET}";
@@ -148,11 +146,13 @@ in
           };
         };
       };
-      tui.keybinds = {
-        input_newline = "return";
-        input_submit = "ctrl+y";
+      cli.keybinds = {
+        "input.newline" = "return";
+        "input.submit" = "ctrl+y";
       };
-      tui.cursor.style = "line";
+      cli.cursor.style = "line";
+      cli.session.sidebar = "hide";
+      cli.tabs.mode = "off";
     };
 
     programs.git.ignores = [ ".opencode" ];

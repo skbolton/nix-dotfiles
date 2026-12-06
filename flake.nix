@@ -126,8 +126,6 @@
 
     gufo.url = "github:gufo-org/gufo";
 
-    opencode.url = "github:anomalyco/opencode";
-
     git-worktree-runner = {
       url = "github:coderabbitai/git-worktree-runner";
       flake = false;
