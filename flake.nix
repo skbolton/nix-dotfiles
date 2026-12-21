@@ -66,8 +66,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    arion.url = "github:hercules-ci/arion";
-
     stylix = {
       url = "github:nix-community/stylix/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -180,7 +178,6 @@
       ];
 
       systems.modules.nixos = with inputs; [
-        arion.nixosModules.arion
         stylix.nixosModules.stylix
         sops-nix.nixosModules.sops
         disko.nixosModules.disko
