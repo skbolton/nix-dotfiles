@@ -113,107 +113,7 @@
 
   sops.secrets.affine-secrets = { };
 
-  virtualisation.arion = {
-    backend = "docker";
-    projects.affine.settings = {
-      services.affine = {
-        service.image = "ghcr.io/toeverything/affine:stable";
-        service.ports = [ "3010:3010" ];
-        service.volumes = [
-          "/var/zion-data/affine/storage:/root/.affine/storage"
-          "/var/zion-data/affine/config:/root/.affine/config"
-        ];
-        service.depends_on = {
-          redis = {
-            condition = "service_healthy";
-          };
-          postgres = {
-            condition = "service_healthy";
-          };
-          affine_migration = {
-            condition = "service_completed_successfully";
-          };
-        };
-
-        service.env_file = [ config.sops.secrets.affine-secrets.path ];
-        service.environment = {
-          REDIS_SERVER_HOST = "redis";
-          AFFINE_INDEXER_ENABLED = "false";
-        };
-
-        service.restart = "unless-stopped";
-      };
-
-      services.affine_migration = {
-        service.image = "ghcr.io/toeverything/affine:stable";
-        service.volumes = [
-          "/var/zion-data/affine/storage:/root/.affine/storage"
-          "/var/zion-data/affine/config:/root/.affine/config"
-        ];
-        service.command = [
-          "sh"
-          "-c"
-          "node ./scripts/self-host-predeploy.js"
-        ];
-        service.env_file = [ config.sops.secrets.affine-secrets.path ];
-        service.environment = {
-          REDIS_SERVER_HOST = "redis";
-          AFFINE_INDEXER_ENABLED = "false";
-        };
-        service.depends_on = {
-          postgres.condition = "service_healthy";
-          redis.condition = "service_healthy";
-        };
-        service.restart = "no";
-      };
-
-      services.redis = {
-        service.image = "redis";
-        service.healthcheck = {
-          test = [
-            "CMD"
-            "redis-cli"
-            "--raw"
-            "incr"
-            "ping"
-          ];
-          interval = "10s";
-          timeout = "5s";
-          retries = 5;
-        };
-        service.restart = "unless-stopped";
-      };
-
-      services.postgres = {
-        service.image = "pgvector/pgvector:pg16";
-        service.volumes = [
-          "/var/zion-data/affine/postgres:/var/lib/postgresql/data"
-        ];
-        service.env_file = [ config.sops.secrets.affine-secrets.path ];
-        service.environment = {
-          POSTGRES_INITDB_ARGS = "'--data-checksums'";
-          POSTGRES_HOST_AUTH_METHOD = "trust";
-        };
-        service.healthcheck = {
-          test = [
-            "CMD"
-            "pg_isready"
-            "-U"
-            "affine"
-            "-d"
-            "affine"
-          ];
-          interval = "10s";
-          timeout = "5s";
-          retries = 5;
-        };
-        service.restart = "unless-stopped";
-      };
-    };
-  };
-
   networking.firewall.allowedTCPPorts = [
-    3010
     config.services.paperless.port
     config.services.searx.settings.server.port
     9001
@@ -286,8 +186,8 @@
     enable = true;
     environmentFile = config.sops.secrets.caddy-secrets.path;
     package = pkgs.caddy.withPlugins {
-      plugins = [ "github.com/tailscale/caddy-tailscale@v0.0.0-20260106222316-bb080c4414ac" ];
-      hash = "sha256-3Dzgarb1nhPEA8Bxfxk7L3cn4OsIIWshYUosWf3fhqM=";
+      plugins = [ "github.com/tailscale/caddy-tailscale@v0.0.0-20260826180304-de41b249af4f" ];
+      hash = "sha256-rEHeikLdkqExyUj2yB/RNyU4nknsAaBWjtRDVQYqWjw=";
     };
 
     virtualHosts."https://${config.services.paperless.domain}" = {
