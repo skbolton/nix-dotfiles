@@ -18,6 +18,12 @@
       enableExtraSocket = true;
       agentPassthrough = true;
     };
+    rally = {
+      enable = true;
+      rallypoints = [
+        "$HOME/c"
+      ];
+    };
     neovim.enable = true;
     notes = {
       enable = true;
