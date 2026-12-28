@@ -2,10 +2,15 @@
   lib,
   config,
   pkgs,
+  inputs,
   ...
 }:
 let
   cfg = config.delta.desktop.wayland.mango;
+  # Handy's flake omits sqlite from buildInputs, which nixpkgs 26.11 no longer propagates.
+  handy = inputs.handy.packages.${pkgs.stdenv.hostPlatform.system}.handy.overrideAttrs (old: {
+    buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
+  });
 in
 {
   options.delta.desktop.wayland.mango = {
@@ -15,7 +20,14 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs; [
       msnap
+      handy
+      vulkan-tools
+      playerctl
+      wl-clipboard
     ];
+
+    services.handy.enable = true;
+    services.handy.package = handy;
 
     wayland.windowManager.mango = {
       enable = true;
@@ -112,6 +124,7 @@ in
           "SUPER+SHIFT,r,reload_config"
           "SUPER+ALT,v,spawn,dms ipc call clipboard toggle"
           "NONE,Print,spawn,msnap gui"
+          "SUPER+ALT+SHIFT,0,spawn_shell,handy --toggle-transcription"
         ];
       };
     };

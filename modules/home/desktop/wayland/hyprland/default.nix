@@ -9,6 +9,10 @@
 
 let
   cfg = config.delta.desktop.wayland.hyprland;
+  # Handy's flake omits sqlite from buildInputs, which nixpkgs 26.11 no longer propagates.
+  handy = inputs.handy.packages.${system}.handy.overrideAttrs (old: {
+    buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.sqlite ];
+  });
 in
 {
   options.delta.desktop.wayland.hyprland = {
@@ -29,7 +33,7 @@ in
       slurp
       grimblast
       libnotify
-      inputs.handy.packages.${system}.handy
+      handy
       wtype
       wofi
     ];

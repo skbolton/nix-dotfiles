@@ -156,10 +156,7 @@
       "inputs": {
         "flake-parts": "flake-parts_3",
         "import-tree": "import-tree",
-        "nixpkgs": [
-          "handy",
-          "nixpkgs"
-        ],
+        "nixpkgs": "nixpkgs_5",
         "systems": "systems",
         "treefmt-nix": "treefmt-nix"
       },
@@ -1118,14 +1115,16 @@
     "handy": {
       "inputs": {
         "bun2nix": "bun2nix",
-        "nixpkgs": "nixpkgs_5"
+        "nixpkgs": [
+          "nixpkgs"
+        ]
       },
       "locked": {
-        "lastModified": 1789344228,
-        "narHash": "sha256-McvmsbMBbcpuWpuIOAOWoqgX63aoE24PsZvJ/YxQXS8=",
+        "lastModified": 1797918459,
+        "narHash": "sha256-iwwqcDqEhWwXpsq0B3ojmcIpgcA5vblu8UuYEyevbeg=",
         "owner": "cjpais",
         "repo": "Handy",
-        "rev": "bf8756c3a88a59c964259b929d6cd99f2059a115",
+        "rev": "cbde284ecdd9c157a9fea81ee7459b4967f9d840",
         "type": "github"
       },
       "original": {
@@ -1875,8 +1874,8 @@
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-unstable",
         "repo": "nixpkgs",
+        "rev": "46db2e09e1d3f113a13c0d7b81e2f221c63b8ce9",
         "type": "github"
       }
     },

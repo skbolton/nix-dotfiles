@@ -139,7 +139,12 @@
 
     expert-lsp.url = "github:elixir-lang/expert";
 
-    handy.url = "github:cjpais/Handy";
+    handy = {
+      url = "github:cjpais/Handy";
+      inputs.nixpkgs.follows = "nixpkgs";
+      # bun2nix still evaluates x86_64-darwin, which nixpkgs 26.11 no longer supports.
+      inputs.bun2nix.inputs.nixpkgs.url = "github:NixOS/nixpkgs/46db2e09e1d3f113a13c0d7b81e2f221c63b8ce9";
+    };
 
     hermes-agent.url = "github:NousResearch/hermes-agent";
 
@@ -173,6 +178,7 @@
         sops-nix.homeManagerModules.sops
         inputs.dms.homeModules.dank-material-shell
         inputs.mangowm.hmModules.mango
+        handy.homeManagerModules.default
       ];
 
       systems.modules.nixos = with inputs; [
