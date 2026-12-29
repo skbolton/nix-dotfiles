@@ -274,7 +274,7 @@
       in
       {
         logLevel = "debug";
-        healthCheckTimeout = 120;
+        healthCheckTimeout = 300;
         includeAliasesInList = true;
         models."Qwen3.8-Flash-Next" = {
           cmd = ''
