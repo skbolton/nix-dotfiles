@@ -87,7 +87,6 @@
     neovim
     wget
     python3Packages.huggingface-hub
-    inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda
   ];
 
   services.openssh.enable = true;

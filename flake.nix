@@ -120,8 +120,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    llama-cpp.url = "github:ggml-org/llama.cpp";
-
     gufo.url = "github:gufo-org/gufo";
 
     git-worktree-runner = {

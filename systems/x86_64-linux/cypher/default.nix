@@ -160,7 +160,7 @@
           AUTO_OCR_TAG = "gpt-ocr-auto";
 
           LLM_PROVIDER = "openai";
-          LLM_MODEL = "Qwen3.8-Flash-Next:think";
+          LLM_MODEL = "Qwen3.8-Flash-Next";
           OCR_PROVIDER = "llm";
           VISION_LLM_PROVIDER = "openai";
           VISION_LLM_MODEL = "Qwen3.8-Flash-Next";
@@ -271,109 +271,24 @@
     openFirewall = true;
     settings =
       let
-        llama-cpp = inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.vulkan;
-        llama-server = lib.getExe' llama-cpp "llama-server";
         gufo = lib.getExe' inputs.gufo.packages.${system}.default "gufo";
       in
       {
         logLevel = "debug";
         healthCheckTimeout = 120;
         includeAliasesInList = true;
-        models."gemma4-31b" = {
-          cmd = ''
-            ${llama-server} --port ''${PORT} 
-            -m /models/gemma4/31b/UD-Q8_K_XL.gguf
-            --mmproj /models/gemma4/31b/mmproj-BF16.gguf
-            -ctk q8_0 -ctv q8_0 
-            --temp 1.0 --top-p 0.95 --top-k 64
-          '';
-          ttl = 14400; # 4 hours
-        };
-        models."Qwen3.6-35B-A3B" = {
-          cmd = ''
-            ${llama-server} --port ''${PORT} 
-            -m /models/Qwen3.6/35B-A3B/MTP/UD-Q8_K_XL.gguf
-            --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.00 --repeat-penalty 1.0
-            --spec-type draft-mtp --spec-draft-n-max 2
-            --chat-template-kwargs '{"enable_thinking":true}'
-          '';
-          filters.setParamsByID = {
-            "\${MODEL_ID}".chat_template_kwargs.enable_thinking = false;
-            "\${MODEL_ID}:think".chat_template_kwargs.enable_thinking = true;
-          };
-          ttl = 14400; # 4 hours
-        };
-        groups.shared = {
-          swap = false;
-          exclusive = true;
-          members = [
-            "Qwen3.6-35B-A3B"
-            "Qwen3.6-35B-A3B:think"
-          ];
-        };
-
-        models."Qwen3.8-27B" = {
-          cmd = ''
-            ${llama-server} --port ''${PORT} 
-            -m /models/Qwen3.8/27B/UD-Q8_K_XL.gguf
-            --mmproj /models/Qwen3.8/27B/mmproj-BF16.gguf
-            --spec-type draft-mtp --spec-draft-n-max 3
-          '';
-          filters.setParams = {
-            top_k = 20;
-            min_p = 0.0;
-            repeat_penalty = 1.0;
-          };
-          filters.setParamsByID = {
-            "\${MODEL_ID}:think" = {
-              temp = 1.0;
-              top_p = 0.95;
-              presence_penalty = 0.0;
-              chat_template_kwargs.enable_thinking = true;
-            };
-            "\${MODEL_ID}" = {
-              temp = 0.7;
-              top_p = 0.80;
-              presence_penalty = 1.5;
-              chat_template_kwargs.enable_thinking = false;
-            };
-          };
-          ttl = 14400; # 4 hours
-        };
-
         models."Qwen3.8-Flash-Next" = {
           cmd = ''
             ${gufo} serve --port ''${PORT}
               --served-model-name Qwen3.8-Flash-Next
-              --served-model-name Qwen3.8-Flash-Next:think
               --model /models/Qwen3.8-Flash-Next/UD-Q4_K_XL.gguf
               --speculative mtp
               --mtp-model /models/Qwen3.8-Flash-Next/MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf
           '';
-          filters.setParams = {
-            top_k = 20;
-            min_p = 0.0;
-            repeat_penalty = 1.0;
-          };
-          filters.setParamsByID = {
-            "\${MODEL_ID}:think" = {
-              temp = 1.0;
-              top_p = 0.95;
-              presence_penalty = 0.0;
-              chat_template_kwargs.enable_thinking = true;
-            };
-            "\${MODEL_ID}" = {
-              temp = 0.7;
-              top_p = 0.80;
-              presence_penalty = 1.0;
-              chat_template_kwargs.enable_thinking = false;
-            };
-          };
         };
 
         peers.zionlab = {
           proxy = "http://construct.home.arpa:11434";
-          models = [ "Delta" ];
         };
       };
   };
