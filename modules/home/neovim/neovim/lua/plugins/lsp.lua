@@ -4,7 +4,8 @@ return {
     after = function()
       require 'aerial'.setup {
         layout = {
-          min_width = 40
+          min_width = { 52, 0.25 },
+          max_width = { 72, 0.33 }
         }
       }
     end,
