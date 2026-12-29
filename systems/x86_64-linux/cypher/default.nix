@@ -84,7 +84,6 @@
     neovim
     wget
     python3Packages.huggingface-hub
-    inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.vulkan
     inputs.gufo.packages.${system}.release
   ];
 
