@@ -8,6 +8,7 @@ set-option -g pane-border-indicators "off"
 set-option -g message-style "bg=green,fg=black"
 set-option -g message-command-style "bg=green,fg=black"
 set -g popup-border-style "fg=#5f7e97"
+set -g popup-style "bg=#011627,fg=#d6deeb"
 set -g popup-border-lines "rounded"
 
 # Status line
