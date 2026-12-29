@@ -144,6 +144,8 @@
         '';
         aliases = [ "Delta" ];
       };
+
+      hooks.on_startup.preload = [ "Delta" ];
     };
   };
 

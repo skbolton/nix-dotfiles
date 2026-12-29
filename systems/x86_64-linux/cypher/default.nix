@@ -286,6 +286,8 @@
           '';
         };
 
+        hooks.on_startup.preload = [ "Qwen3.8-Flash-Next" ];
+
         peers.zionlab = {
           proxy = "http://construct.home.arpa:11434";
           catalog.transitive = true;
