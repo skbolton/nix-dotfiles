@@ -8,6 +8,8 @@ let
   cfg = config.delta.llama-swap;
   settingsFormat = pkgs.formats.yaml { };
   configFile = settingsFormat.generate "config.yaml" cfg.settings;
+  hasAmdGpu =
+    config.hardware.amdgpu.opencl.enable || lib.elem "amdgpu" config.services.xserver.videoDrivers;
 in
 {
   options.delta.llama-swap = {
@@ -82,6 +84,9 @@ in
       ]; # Ensure docker is ready
       requires = [ "docker.service" ];
       wantedBy = [ "multi-user.target" ];
+      path =
+        lib.optional config.hardware.nvidia.enabled config.hardware.nvidia.package.bin
+        ++ lib.optional hasAmdGpu pkgs.rocmPackages.rocm-smi;
 
       serviceConfig = {
         Type = "exec";
