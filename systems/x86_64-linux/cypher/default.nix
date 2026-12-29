@@ -288,6 +288,7 @@
 
         peers.zionlab = {
           proxy = "http://construct.home.arpa:11434";
+          catalog.transitive = true;
         };
       };
   };
