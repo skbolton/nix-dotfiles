@@ -73,30 +73,33 @@ in
     programs.opencode = {
       enable = true;
       package = pkgs.unstable.opencode;
-      settings.autoupdate = false;
+      settings.update = "disable";
       settings.formatter = true;
       settings.default_agent = "dewey";
       context = ./GLOBAL_AGENTS.md;
       settings.mcp = cfg.mcp;
       settings.agents = cfg.agent // {
-        build = {
-          disable = true;
-        };
-        plan = {
-          disable = true;
-        };
-        explore = {
-          disable = true;
-        };
+        build.disabled = true;
+        plan.disabled = true;
+        explore.disabled = true;
       };
-      settings.permission = {
-        external_directory = {
-          "~/.config/opencode/**" = "allow";
-        };
-        edit = {
-          "~/.config/opencode/**" = "ask";
-        };
-      };
+      settings.permissions = [
+        {
+          action = "external_directory";
+          resource = "*";
+          effect = "ask";
+        }
+        {
+          action = "external_directory";
+          resource = "~/.config/opencode/**";
+          effect = "allow";
+        }
+        {
+          action = "edit";
+          resource = "~/.config/opencode/**";
+          effect = "ask";
+        }
+      ];
       settings.references.agents = {
         path = "~/c/nix-dotfiles/modules/home/ai/opencode/agents";
         description = "Where ai agents are defined in case improvements or modifications need to be made";
@@ -113,36 +116,59 @@ in
         };
         models = {
           "Delta" = {
-            reasoning = true;
-            tool_call = true;
-            modalities = {
+            capabilities = {
+              tools = true;
               input = [
                 "text"
                 "image"
               ];
               output = [ "text" ];
+              reasoning = {
+                supported = true;
+                effort = [
+                  "none"
+                  "low"
+                  "medium"
+                  "high"
+                  "max"
+                ];
+              };
             };
-            cost = {
-              input = 1.10;
-              output = 5.50;
+            settings = {
+              reasoningEffort = "high";
             };
+            cost.input = 0.02;
+            cost.output = 0.10;
+            limit.context = 1048320;
+            limit.input = 1048320;
+            limit.output = 384000;
           };
-          "Qwen3.8-Flash-Next:think" = {
-            reasoning = true;
-            tool_call = true;
-            cost = {
-              input = 0;
-              output = 0;
+          "Qwen3.8-Flash-Next" = {
+            capabilities = {
+              tools = true;
+              input = [
+                "text"
+                "image"
+              ];
+              output = [ "text" ];
+              reasoning = {
+                supported = true;
+                effort = [
+                  "none"
+                  "low"
+                  "medium"
+                  "xhigh"
+                ];
+              };
             };
-          };
-          "Mira" = {
-            interleaved.field = "reasoning_content";
-            reasoning = true;
-            tool_call = true;
-            cost = {
-              input = 1.10;
-              output = 5.50;
+            settings = {
+              reasoningEffort = "xhigh";
             };
+            cost.input = 0;
+            cost.output = 0;
+            limit.context = 262144;
+            limit.input = 262144;
+            limit.output = 131027;
           };
         };
       };
