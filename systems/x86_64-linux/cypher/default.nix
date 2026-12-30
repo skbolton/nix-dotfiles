@@ -24,10 +24,6 @@
         "root"
         "@wheel"
       ];
-      substituters = [
-      ];
-      trusted-public-keys = [
-      ];
     };
   };
 
@@ -84,7 +80,7 @@
     neovim
     wget
     python3Packages.huggingface-hub
-    inputs.gufo.packages.${system}.release
+    inputs.gufo.packages.${system}.default
   ];
 
   services.openssh.enable = true;
@@ -263,30 +259,51 @@
     environmentFile = config.sops.secrets.searxng-secrets.path;
   };
 
+  services.gufo-model-sync = {
+    enable = true;
+    models = [
+      "nemochonk-nano-95b-a7b-q4"
+      "flash-next-q4"
+    ];
+    onCalendar = "weekly";
+  };
+
+  systemd.services.llama-swap = {
+    environment = {
+      GUFO_MODELS_DIR = config.services.gufo-model-sync.directory;
+      HOME = "/var/lib/llama-swap";
+    };
+    serviceConfig = {
+      StateDirectory = "llama-swap";
+      LimitMEMLOCK = "infinity";
+    };
+  };
+
   delta.llama-swap = {
     enable = true;
     listenAddress = "0.0.0.0";
     port = 11434;
     openFirewall = true;
+    supplementaryGroups = [ "gufo" ];
     settings =
       let
-        gufo = lib.getExe' inputs.gufo.packages.${system}.default "gufo";
+        mkGufoModel = model: servedModelName: {
+          checkEndpoint = "/ready";
+          cmd = inputs.gufo.lib.${system}.mkServe {
+            inherit model servedModelName;
+            port = "\${PORT}";
+            extraArgs = [ "--no-download" ];
+          };
+        };
       in
       {
         logLevel = "debug";
         healthCheckTimeout = 300;
         includeAliasesInList = true;
-        models."Qwen3.8-Flash-Next" = {
-          cmd = ''
-            ${gufo} serve --port ''${PORT}
-              --served-model-name Qwen3.8-Flash-Next
-              --model /models/Qwen3.8-Flash-Next/UD-Q4_K_XL.gguf
-              --speculative mtp
-              --mtp-model /models/Qwen3.8-Flash-Next/MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf
-          '';
-        };
+        models."Qwen3.8-Flash-Next" = mkGufoModel "flash-next-q4" "Qwen3.8-Flash-Next";
+        models.mistral-5-nano = mkGufoModel "nemochonk-nano-95b-a7b-q4" "mistral-5-nano";
 
-        hooks.on_startup.preload = [ "Qwen3.8-Flash-Next" ];
+        hooks.on_startup.preload = [ "mistral-5-nano" ];
 
         peers.zionlab = {
           proxy = "http://construct.home.arpa:11434";

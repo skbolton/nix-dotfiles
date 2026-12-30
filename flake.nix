@@ -6,10 +6,7 @@
       "nix-command"
       "flakes"
     ];
-    substituters = [
-      "https://cache.nixos.org"
-    ];
-    extraSubstituters = [
+    extra-substituters = [
       "https://nix-community.cachix.org"
       "https://gufo.cachix.org"
     ];
@@ -188,6 +185,7 @@
         hermes-agent.nixosModules.default
         dms.nixosModules.dank-material-shell
         inputs.mangowm.nixosModules.mango
+        gufo.nixosModules.model-sync
       ];
 
       systems.hosts.weasel.modules = with inputs; [

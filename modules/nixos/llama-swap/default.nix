@@ -44,6 +44,16 @@ in
       '';
     };
 
+    supplementaryGroups = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [ "gufo" ];
+      description = ''
+        Additional groups the service user joins, granting read access to
+        group-owned model directories.
+      '';
+    };
+
     settings = lib.mkOption {
       type = lib.types.submodule { freeformType = settingsFormat.type; };
       description = ''
@@ -103,7 +113,7 @@ in
 
         # 1. User must be in the docker group to talk to the socket
         DynamicUser = true;
-        SupplementaryGroups = [ "docker" ];
+        SupplementaryGroups = [ "docker" ] ++ cfg.supplementaryGroups;
 
         # 2. Grant access to GPU devices and Docker socket
         PrivateDevices = false;
