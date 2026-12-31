@@ -125,6 +125,12 @@ in
           "SUPER+ALT,v,spawn,dms ipc call clipboard toggle"
           "NONE,Print,spawn,msnap gui"
           "SUPER+ALT+SHIFT,0,spawn_shell,handy --toggle-transcription"
+          "NONE,XF86AudioLowerVolume,spawn, pactl -- set-sink-volume 0 -10%"
+          "NONE,XF86AudioRaiseVolume,spawn, pactl -- set-sink-volume 0 +10%"
+          "NONE,XF86AudioMute,spawn, pactl -- set-sink-mute 0 toggle"
+          "NONE,XF86AudioPrev,spawn, playerctl previous"
+          "NONE,XF86AudioNext,spawn, playerctl next"
+          "NONE,XF86AudioPlay,spawn, playerctl play-pause"
         ];
       };
     };
