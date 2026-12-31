@@ -6,27 +6,42 @@ outputs from their paths.
 
 ## Repository Layout
 
-Snowfall discovers components from directories containing a `default.nix`:
+Snowfall discovers local outputs from `default.nix` files in the component directories below. `flake.nix` still declares
+inputs, external modules and overlays, channels, and custom output wiring. For example, nested module directories become
+slash-separated module names (`modules/home/desktop/wayland/hyprland/default.nix` →
+`homeModules."desktop/wayland/hyprland"`). Sibling files are not discovered; import or reference them explicitly where needed.
 
 | Component | Discovery path | Output or behavior |
 | --- | --- | --- |
-| [Systems and images](https://snowfall.org/guides/lib/systems/) | `systems/<arch>/<name>/default.nix` | `nixosConfigurations.<name>`, `darwinConfigurations.<name>`, or `install-isoConfigurations.<name>` |
-| [Homes](https://snowfall.org/guides/lib/homes/) | `homes/<arch>/<user>@<host>/default.nix` | `homeConfigurations."<user>@<host>"` |
-| [Modules](https://snowfall.org/guides/lib/modules/) | `modules/{nixos,darwin,home}/**/default.nix` | Automatically imported into matching configurations |
+| [Systems](https://snowfall.org/guides/lib/systems/) | `systems/<arch>-<format>/<name>/default.nix` | `<format>Configurations.<name>`: `linux` → `nixosConfigurations`, `darwin` → `darwinConfigurations`, a nixos-generators format (e.g. `install-iso`) → `<format>Configurations` |
+| [Homes](https://snowfall.org/guides/lib/homes/) | `homes/<arch>-<format>/<user>@<host>/default.nix` | `homeConfigurations."<user>@<host>"`, wired into the system named `<host>` |
+| [Modules](https://snowfall.org/guides/lib/modules/) | `modules/{nixos,darwin,home}/**/default.nix` | Auto-imported into every configuration of that platform |
 | [Packages](https://snowfall.org/guides/lib/packages/) | `packages/<name>/default.nix` | `packages.<system>.<name>` and `pkgs.delta.<name>` |
+| [Library](https://snowfall.org/guides/lib/library/) | `lib/default.nix`, `lib/**/default.nix` | Attrsets merged into `lib.delta` |
 | [Shells](https://snowfall.org/guides/lib/shells/) | `shells/<name>/default.nix` | `devShells.<system>.<name>` |
 | [Overlays](https://snowfall.org/guides/lib/overlays/) | `overlays/<name>/default.nix` | Exported and applied to the flake's package sets |
 
-Do not manually import shared modules; local supporting files may still be imported. The `unstable` overlay provides
-`pkgs.unstable`. Reusable module options use `config.delta.*` and `options.delta.*`; each module declares its own
-options. The default development shell (`nix develop`, or automatically via `.envrc` with direnv; `shells/default/`)
-provides tools used to work on this flake, such as `sops`.
+Discovered modules are auto-imported. Modules that declare an enable option can be enabled in the matching host or home
+via `delta.<module-path>.enable`; others apply unconditionally.
+
+By default, a home's `<host>` selects the system it attaches to: Snowfall creates that user, grants admin, and enables
+home-manager for it, with overrides available through Snowfall's user options. Configure the home in its own
+`homes/.../default.nix`.
+
+Untracked files are invisible to `.#` flake refs, so a new file does not appear in evaluation until staged; validate new
+files with a `path:.` reference (for example, `nix flake check --no-update-lock-file 'path:.'`) rather than staging
+them, and only after inspecting them for secrets or generated artifacts that must not enter the Nix store.
+
+Do not manually import discovered shared modules. External modules from flake inputs are wired in `flake.nix`. The
+`unstable` overlay provides `pkgs.unstable`. The default development shell
+(`nix develop`, or automatically via `.envrc` with direnv; `shells/default/`) provides tools used to work on this flake,
+such as `sops`.
 
 ## Validation Workflow
 
 After changing Nix code, run the applicable steps below from the repository root. If a check fails or cannot run, report
-it and do not describe validation as passing. Never modify `flake.lock`; the commands below pass
-`--no-update-lock-file`.
+it and do not describe validation as passing. Validation must not modify `flake.lock`; the commands below pass
+`--no-update-lock-file`. An explicitly requested dependency bump may update only that input in `flake.lock`.
 
 Validation is evaluation-first: evaluating a derivation path runs the module system (options, types, imports,
 assertions, thrown errors) without building or downloading. Build only to catch build-time failures, and never build
@@ -73,22 +88,18 @@ another host's toplevel — evaluate it instead.
    fail at build time or the user asks. Do not build `.#homeConfigurations."<user>@<host>".activationPackage`.
    `--no-link` avoids a `result` symlink.
 
-5. **Format every changed Nix file.**
+5. **Format every changed Nix file with the flake's `nixfmt` formatter.**
 
    ```bash
    nix fmt --no-update-lock-file path/to/changed-file.nix [other-changed-file.nix...]
    ```
 
-Git-backed flake references ignore untracked files. To validate a new file without staging it, use a `path:.` reference
-(for example, `nix flake check --no-update-lock-file 'path:.'`) only after inspecting untracked files for secrets or
-generated artifacts that must not enter the Nix store. Do not stage files solely for validation.
-
 ## Safety Boundary
 
-Configuration activation is always user-triggered. Never switch, boot, test, or activate a system or home generation,
+Configuration activation is always user-triggered. Never run switch, boot, test, or activation commands yourself,
 including `nixos-rebuild switch`, `nixos-rebuild boot`, `nixos-rebuild test`, `darwin-rebuild switch`,
-`home-manager switch`, or an activation script. Do not use `sudo` for validation. `nix eval`, `nix flake check`, and
-`nix build --no-link` are allowed because they do not apply the configuration.
+`home-manager switch`, or an activation script; leave them for the user to run. Do not use `sudo` for validation.
+`nix eval`, `nix flake check`, and `nix build --no-link` are allowed because they do not apply the configuration.
 
 Never place private keys or plaintext secrets in Nix source, including the installer image configuration. Do not
 decrypt or modify secret material without explicit approval.
