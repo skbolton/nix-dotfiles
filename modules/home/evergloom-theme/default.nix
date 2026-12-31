@@ -41,6 +41,11 @@ in
     # will just rock system in the meantime
     stylix.targets.opencode.enable = false;
 
+    programs.opencode.cli.theme = {
+      name = "nightowl";
+      mode = "dark";
+    };
+
     programs.kitty.extraConfig = ''
       include ${./kitty-evergloom.conf}
     '';
