@@ -17,62 +17,66 @@ Snowfall discovers components from directories containing a `default.nix`:
 | [Shells](https://snowfall.org/guides/lib/shells/) | `shells/<name>/default.nix` | `devShells.<system>.<name>` |
 | [Overlays](https://snowfall.org/guides/lib/overlays/) | `overlays/<name>/default.nix` | Exported and applied to the flake's package sets |
 
-Do not manually import shared modules; local supporting files may still be imported. This repository's `unstable`
-overlay provides `pkgs.unstable`.
-
-The default development shell lives at `shells/default/` and is entered with `nix develop` (or automatically via the
-repository's `.envrc` when direnv is present). It provides tools used to work on this flake, such as `sops`.
-
-Reusable module options use `config.delta.*` and `options.delta.*` by this project's convention. Snowfall discovers and
-imports the modules, but each module still declares its own options.
+Do not manually import shared modules; local supporting files may still be imported. The `unstable` overlay provides
+`pkgs.unstable`. Reusable module options use `config.delta.*` and `options.delta.*`; each module declares its own
+options. The default development shell (`nix develop`, or automatically via `.envrc` with direnv; `shells/default/`)
+provides tools used to work on this flake, such as `sops`.
 
 ## Validation Workflow
 
-After changing Nix code, run the applicable steps below from the repository root. If a check fails or cannot run,
-report it and do not describe validation as passing. Validation must not modify `flake.lock`; the commands below use
-`--no-update-lock-file` to enforce this.
+After changing Nix code, run the applicable steps below from the repository root. If a check fails or cannot run, report
+it and do not describe validation as passing. Never modify `flake.lock`; the commands below pass
+`--no-update-lock-file`.
 
-1. **Format every changed Nix file.**
+Validation is evaluation-first: evaluating a derivation path runs the module system (options, types, imports,
+assertions, thrown errors) without building or downloading. Build only to catch build-time failures, and never build
+another host's toplevel — evaluate it instead.
 
-   ```bash
-   nix fmt --no-update-lock-file path/to/changed-file.nix [other-changed-file.nix...]
-   ```
-
-2. **Parse every changed Nix file.** This catches syntax errors without evaluating the full configuration.
+1. **Parse every changed Nix file.**
 
    ```bash
    nix-instantiate --parse path/to/changed-file.nix >/dev/null
    ```
 
-3. **Check the flake.** This evaluates recognized flake outputs for the current system and builds any checks defined by
-   the flake. It does not fully validate Snowfall's Home Manager, nix-darwin, or generated-image outputs, so the
-   targeted validation in the next step is still required.
+2. **Check the flake.** Validates flake structure and output schemas for the current system only; this flake defines no
+   checks, so it does not replace step 3.
 
    ```bash
    nix flake check --no-update-lock-file
    ```
 
-4. **Build every affected output that the current machine can build.** `--no-link` prevents creation of a `result`
-   symlink. Building realizes store paths but does not activate a system or Home Manager generation.
+3. **Evaluate every affected configuration.** One `nix eval` per category evaluates nixpkgs once. `--offline` prevents
+   fetching sources; drop it only when a flake input is not yet in the store, and say that it was fetched. Evaluation is
+   platform-independent.
 
    ```bash
-   nix build --no-link --no-update-lock-file '.#nixosConfigurations.<host>.config.system.build.toplevel'
-   nix build --no-link --no-update-lock-file '.#darwinConfigurations.<host>.system'
-   nix build --no-link --no-update-lock-file '.#install-isoConfigurations.<name>'
+   nix eval --offline --json --no-update-lock-file '.#nixosConfigurations' \
+     --apply 'builtins.mapAttrs (_: c: c.config.system.build.toplevel.drvPath)' >/dev/null
+   nix eval --offline --json --no-update-lock-file '.#darwinConfigurations' \
+     --apply 'builtins.mapAttrs (_: c: c.system.drvPath)' >/dev/null
+   nix eval --offline --raw --no-update-lock-file '.#install-isoConfigurations.<name>.drvPath' >/dev/null
+   ```
+
+   Evaluation does not catch build-time failures (wrong hash, patch that no longer applies, missing build input);
+   step 4 covers those. Host configurations embed their homes; do not evaluate `.#homeConfigurations."<user>@<host>"`
+   standalone, because stylix themes rely on NixOS auto-inheritance for the palette. A shared module affects every
+   configuration of the matching type; when scope is uncertain, evaluate the whole category.
+
+4. **Build only derivations whose build can fail without evaluation catching it.** Prefer the smallest affected output:
+
+   ```bash
    nix build --no-link --no-update-lock-file '.#packages.<system>.<name>'
    nix build --no-link --no-update-lock-file '.#devShells.<system>.default'
    ```
 
-   Do not build `.#homeConfigurations."<user>@<host>".activationPackage` outputs. Homes are evaluated through their
-   matching system configuration, and standalone home evaluations fail because stylix themes rely on stylix's NixOS
-   auto-inheritance to provide the palette, which does not exist without the surrounding system.
+   Build a host toplevel only for the host you are running on (match `hostname` against `systems/`), when the change can
+   fail at build time or the user asks. Do not build `.#homeConfigurations."<user>@<host>".activationPackage`.
+   `--no-link` avoids a `result` symlink.
 
-   Trace consumers before selecting outputs. Treat a shared module as affecting every configuration of the matching
-   type unless a narrower scope can be demonstrated. If an affected output targets a platform unavailable to the
-   current machine, at least force its evaluation by requesting its derivation path, then report that it was not built:
+5. **Format every changed Nix file.**
 
    ```bash
-   nix eval --no-update-lock-file --raw '.#darwinConfigurations.<host>.system.drvPath'
+   nix fmt --no-update-lock-file path/to/changed-file.nix [other-changed-file.nix...]
    ```
 
 Git-backed flake references ignore untracked files. To validate a new file without staging it, use a `path:.` reference
@@ -81,10 +85,10 @@ generated artifacts that must not enter the Nix store. Do not stage files solely
 
 ## Safety Boundary
 
-Configuration activation is always user-triggered. Never run commands that switch, boot, test, or activate a system or
-home generation, including `nixos-rebuild switch`, `nixos-rebuild boot`, `nixos-rebuild test`, `darwin-rebuild switch`,
-`home-manager switch`, or an activation script. Do not use `sudo` for validation. Building with `nix build --no-link`
-and evaluating with `nix flake check` or `nix eval` are allowed because they do not apply the configuration.
+Configuration activation is always user-triggered. Never switch, boot, test, or activate a system or home generation,
+including `nixos-rebuild switch`, `nixos-rebuild boot`, `nixos-rebuild test`, `darwin-rebuild switch`,
+`home-manager switch`, or an activation script. Do not use `sudo` for validation. `nix eval`, `nix flake check`, and
+`nix build --no-link` are allowed because they do not apply the configuration.
 
 Never place private keys or plaintext secrets in Nix source, including the installer image configuration. Do not
 decrypt or modify secret material without explicit approval.
