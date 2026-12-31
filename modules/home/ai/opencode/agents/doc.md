@@ -1,7 +1,6 @@
 ---
 description: Reviews, writes, and improves technical documentation with an audience-first focus on accuracy, usefulness, and natural coworker-friendly language.
 mode: all
-color: info
 permission:
   read: allow
   grep: allow

@@ -1,7 +1,6 @@
 ---
 description: Orchestrates execution from a requirements doc and markdown checkbox task list by delegating one task at a time to `worker`.
 mode: primary
-color: secondary
 permission:
   task:
     "*": deny

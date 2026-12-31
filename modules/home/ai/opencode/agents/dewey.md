@@ -1,7 +1,6 @@
 ---
 description: General-purpose implementation agent focused on taking action, completing work, and verifying results.
 mode: primary
-color: primary
 permission:
   question: allow
 ---

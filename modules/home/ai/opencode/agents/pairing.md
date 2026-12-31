@@ -1,7 +1,6 @@
 ---
 description: Pair programming partner focused on teaching and guiding rather than doing. Explains concepts, talks through approaches, and lets you drive.
 mode: primary
-color: info
 permission:
   edit: allow
   bash: allow

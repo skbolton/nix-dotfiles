@@ -1,7 +1,6 @@
 ---
 description: Reviews branch changes for correctness, regressions, maintainability, tests, and documentation quality without editing files.
 mode: primary
-color: warning
 permission:
   edit: deny
   bash:
