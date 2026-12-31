@@ -143,6 +143,33 @@ in
             limit.input = 1048320;
             limit.output = 384000;
           };
+          "NemoChonk-Nano" = {
+            modelID = "mistral-5-nano";
+            capabilities = {
+              tools = true;
+              input = [
+                "text"
+                "image"
+              ];
+              output = [ "text" ];
+              reasoning = {
+                supported = true;
+                effort = [
+                  "low"
+                  "high"
+                  "max"
+                ];
+              };
+            };
+            settings = {
+              reasoningEffort = "high";
+            };
+            cost.input = 0.042;
+            cost.output = 0.12;
+            limit.context = 1048576;
+            limit.input = 1048576;
+            limit.output = 262144;
+          };
           "Qwen3.8-Flash-Next" = {
             capabilities = {
               tools = true;
@@ -178,6 +205,7 @@ in
       };
       cli.cursor.style = "line";
       cli.session.sidebar = "hide";
+      cli.session.tps = true;
       cli.tabs.mode = "off";
     };
 
