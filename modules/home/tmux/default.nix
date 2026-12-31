@@ -75,6 +75,9 @@ in
         set -g allow-passthrough on
         set -ga update-environment TERM
         set -ga update-environment TERM_PROGRAM
+        set -ga update-environment FZF_DEFAULT_OPTS
+        set -ga update-environment LS_COLORS
+        set -ga update-environment BAT_THEME
         set -gw xterm-keys on
         set -g focus-events on
         set -as terminal-features ',xterm*:RGB'
